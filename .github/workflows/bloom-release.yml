@@ -9,7 +9,7 @@ on:
         type: string
       distros:
         description: Existing bloom tracks to release or retry
-        default: humble jazzy kilted
+        default: humble jazzy
         required: true
         type: string
 

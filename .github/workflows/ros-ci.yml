@@ -19,7 +19,6 @@ jobs:
         ros_distribution:
           - humble
           - jazzy
-          - kilted
         include:
           # ROS 2 Humble Hawksbill
           - docker_image: ubuntu:jammy
@@ -28,10 +27,6 @@ jobs:
           # ROS 2 Jazzy Jalisco
           - docker_image: ubuntu:noble
             ros_distribution: jazzy
-            ros_version: 2
-          # ROS 2 Kilted
-          - docker_image: ubuntu:noble
-            ros_distribution: kilted
             ros_version: 2
     container:
       image: ${{ matrix.docker_image }}
