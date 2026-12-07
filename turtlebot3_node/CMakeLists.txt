@@ -53,6 +53,10 @@ add_library(${PROJECT_NAME}_lib
   "src/sensors/sensor_state.cpp"
 )
 
+if(message_filters_VERSION VERSION_GREATER_EQUAL "5.0.0")
+  target_compile_definitions(${PROJECT_NAME}_lib PRIVATE TURTLEBOT3_MESSAGE_FILTERS_RCLCPP_QOS)
+endif()
+
 target_include_directories(${PROJECT_NAME}_lib PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
