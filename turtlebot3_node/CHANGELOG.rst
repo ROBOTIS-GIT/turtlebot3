@@ -2,6 +2,12 @@
 Changelog for package turtlebot3_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.0 (2026-12-10)
+------------------
+* Updated odometry subscribers to build with the message_filters APIs on Humble, Jazzy, and Lyrical while preserving the joint state and IMU QoS settings `#1158 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1158>`_
+* Added Taehun Lim as a package maintainer
+* Contributors: Taehun Lim
+
 2.3.7 (2026-06-15)
 ------------------
 * Fixed an angle jump in IMU-based odometry when yaw wraps around ±π `#1141 <https://github.com/ROBOTIS-GIT/turtlebot3/issues/1141>`_ `#1142 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1142>`_

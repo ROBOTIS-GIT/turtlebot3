@@ -86,15 +86,23 @@ Odometry::Odometry(
     uint32_t queue_size = 10;
     joint_state_imu_sync_ = std::make_shared<SynchronizerJointStateImu>(queue_size);
 
+#ifdef TURTLEBOT3_MESSAGE_FILTERS_RCLCPP_QOS
+    const rclcpp::QoS subscriber_qos(10);
+#else
+    const auto & subscriber_qos = rmw_qos_profile_default;
+#endif
+
     msg_ftr_joint_state_sub_ =
       std::make_shared<message_filters::Subscriber<sensor_msgs::msg::JointState>>(
       nh_,
-      "joint_states");
+      "joint_states",
+      subscriber_qos);
 
     msg_ftr_imu_sub_ =
       std::make_shared<message_filters::Subscriber<sensor_msgs::msg::Imu>>(
       nh_,
-      "imu");
+      "imu",
+      subscriber_qos);
 
     // connect message filters to synchronizer
     joint_state_imu_sync_->connectInput(*msg_ftr_joint_state_sub_, *msg_ftr_imu_sub_);
