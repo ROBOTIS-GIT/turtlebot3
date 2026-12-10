@@ -2,6 +2,12 @@
 Changelog for package turtlebot3
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.0 (2026-12-10)
+------------------
+* Added ROS 2 Lyrical to the build matrix alongside Humble and Jazzy `#1158 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1158>`_
+* Added Taehun Lim as a package maintainer
+* Contributors: Taehun Lim
+
 2.3.7 (2026-06-15)
 ------------------
 * Fixed an angle jump in IMU-based odometry when yaw wraps around ±π `#1141 <https://github.com/ROBOTIS-GIT/turtlebot3/issues/1141>`_ `#1142 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1142>`_
