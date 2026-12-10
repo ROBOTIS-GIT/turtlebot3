@@ -210,7 +210,7 @@ class Turtlebot3RelativeMove(Node):
         roll = numpy.arctan2(sinr_cosp, cosr_cosp)
 
         sinp = 2 * (w * y - z * x)
-        pitch = numpy.arcsin(sinp)
+        pitch = numpy.arcsin(numpy.clip(sinp, -1.0, 1.0))
 
         siny_cosp = 2 * (w * z + x * y)
         cosy_cosp = 1 - 2 * (y * y + z * z)

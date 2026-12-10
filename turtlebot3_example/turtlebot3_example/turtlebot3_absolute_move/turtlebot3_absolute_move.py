@@ -159,7 +159,7 @@ class Turtlebot3AbsoluteMove(Node):
         roll = numpy.arctan2(sinr_cosp, cosr_cosp)
 
         sinp = 2.0 * (q.w * q.y - q.z * q.x)
-        pitch = numpy.arcsin(sinp)
+        pitch = numpy.arcsin(numpy.clip(sinp, -1.0, 1.0))
 
         siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
         cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
