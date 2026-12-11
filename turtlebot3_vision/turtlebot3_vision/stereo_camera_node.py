@@ -6,7 +6,7 @@ import cv2
 import yaml
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from sensor_msgs.msg import Image, CameraInfo
 from cv_bridge import CvBridge
 
@@ -82,7 +82,9 @@ class StereoCameraNode(Node):
             self.get_parameter("right_info_file").value, self.half_w, actual_h, self.right_frame)
 
         # --- publishers ---
-        qos = qos_profile_sensor_data
+        qos = QoSProfile(depth=5,
+                         reliability=ReliabilityPolicy.RELIABLE,
+                         history=HistoryPolicy.KEEP_LAST)
         self.left_img_pub = self.create_publisher(Image, "stereo/left/image_raw", qos)
         self.right_img_pub = self.create_publisher(Image, "stereo/right/image_raw", qos)
         self.left_info_pub = self.create_publisher(CameraInfo, "stereo/left/camera_info", qos)
@@ -102,7 +104,12 @@ class StereoCameraNode(Node):
             if not ok:
                 self.get_logger().warn("Frame grab failed", throttle_duration_sec=2.0)
                 continue
-            self.publish_frame(frame)
+            try:
+                self.publish_frame(frame)
+            except Exception:
+                if not rclpy.ok():
+                    break      # ROS is shutting down - exit quietly
+                raise
 
     def publish_frame(self, frame):
         stamp = self.get_clock().now().to_msg()
