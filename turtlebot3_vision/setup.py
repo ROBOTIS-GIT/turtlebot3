@@ -29,7 +29,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'stereo_camera_node = turtlebot3_vision.stereo_camera_node:main'
+            'stereo_camera_node = turtlebot3_vision.stereo_camera_node:main',
+            'camera_preview_node = turtlebot3_vision.camera_preview_node:main'
         ],
     },
 )

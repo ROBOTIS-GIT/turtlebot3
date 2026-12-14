@@ -10,16 +10,18 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 # ---- Fixed settings for this robot: edit here, nowhere else ----
-MODEL = 'burger'                  
+MODEL = 'burger'
 OPENCR_PORT = '/dev/ttyACM0'
 LIDAR_PORT = '/dev/ttyUSB0'
-LIDAR_PKG = 'ld08_driver'         
-LIDAR_LAUNCH = 'ld08.launch.py'   
+LIDAR_PKG = 'ld08_driver'
+LIDAR_LAUNCH = 'ld08.launch.py'
 
 
 def generate_launch_description():
@@ -30,11 +32,16 @@ def generate_launch_description():
     bringup_dir = get_package_share_directory('turtlebot3_bringup')
     param_file = os.path.join(bringup_dir, 'param', MODEL + '.yaml')
 
+    # Camera preview on/off. Turn it off to free the camera for stereo work.
+    use_camera_arg = DeclareLaunchArgument(
+        'use_camera', default_value='true',
+        description='Start the camera preview (viewing only)')
+
     state_publisher = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             bringup_dir, 'launch', 'turtlebot3_state_publisher.launch.py')),
         launch_arguments={'use_sim_time': 'false',
-                         'namespace': ''}.items(),
+                          'namespace': ''}.items(),
     )
 
     lidar = IncludeLaunchDescription(
@@ -59,15 +66,17 @@ def generate_launch_description():
             'launch', 'oled_display.launch.py')),
     )
 
-    camera_viewer = IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(
-                bringup_dir, 'launch', 'camera.launch.py')),
+    camera_preview = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            bringup_dir, 'launch', 'camera.launch.py')),
+        condition=IfCondition(LaunchConfiguration('use_camera')),
     )
 
     return LaunchDescription([
+        use_camera_arg,
         state_publisher,
         lidar,
         turtlebot3_node,
         oled_display,
-        camera_viewer
+        camera_preview,
     ])
