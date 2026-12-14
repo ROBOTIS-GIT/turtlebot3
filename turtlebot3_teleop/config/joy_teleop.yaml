@@ -6,6 +6,6 @@
       yaw: 3
     publish_stamped_twist: true
     scale_linear:
-      x: 0.5
+      x: 0.22
     scale_angular:
-      yaw: 0.5
+      yaw: 2.0
