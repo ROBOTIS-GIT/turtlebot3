@@ -31,6 +31,7 @@ def generate_launch_description():
         package='teleop_twist_joy',
         executable='teleop_node',
         name='teleop_twist_joy_node',
+        remappings=[('/cmd_vel', '/cmd_vel_raw')],
         parameters=[PathJoinSubstitution([
             FindPackageShare('turtlebot3_teleop'),
             'config',
