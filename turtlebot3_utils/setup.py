@@ -28,6 +28,7 @@ setup(
     entry_points={
         'console_scripts': [
 	    'oled_display_node = turtlebot3_utils.oled_display_node:main',
+		'wheel_speed_limiter = turtlebot3_utils.wheel_speed_limiter:main',
         ],
     },
 )
