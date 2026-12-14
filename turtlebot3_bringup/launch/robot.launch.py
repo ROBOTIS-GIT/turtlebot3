@@ -66,6 +66,16 @@ def generate_launch_description():
             'launch', 'oled_display.launch.py')),
     )
 
+    # Keeps both wheels under the Dynamixel velocity limit.
+    # Teleop and Nav2 publish to /cmd_vel_raw; only this node publishes /cmd_vel.
+    wheel_speed_limiter = Node(
+        package='turtlebot3_utils',
+        executable='wheel_speed_limiter',
+        parameters=[{'wheel_separation': 0.160,
+                     'max_wheel_speed': 0.21}],
+        output='screen',
+    )
+
     camera_preview = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             bringup_dir, 'launch', 'camera.launch.py')),
@@ -78,5 +88,6 @@ def generate_launch_description():
         lidar,
         turtlebot3_node,
         oled_display,
+        wheel_speed_limiter,
         camera_preview,
     ])
