@@ -14,11 +14,33 @@ import adafruit_ssd1306
 from rclpy.executors import ExternalShutdownException
 
 # 3S LiPo (Burger stock pack is 11.1 V nominal)
-BATT_FULL_V = 12.6     # 4.2 V per cell
-BATT_EMPTY_V = 10.8    # calibrated: 11.39 V reads ~32% on the battery checker
-BATT_LOW_V = 11.0      # start warning here
-BATT_RECOVER_V = 11.2  # must climb back above this to clear warning (hysteresis)
+BATT_LOW_V = 11.35     # about 28%, warns before the OpenCR red light (~20%)
+BATT_RECOVER_V = 11.55  # must climb back above this to clear warning (hysteresis)
 BEEP_REPEAT_SEC = 60.0  # repeat the low-battery tune this often while low
+
+
+# Pack voltage -> percent, from Don's battery checker readings
+# (12.54=98, 12.30=94, 11.39=32, 11.32=25) with a typical 3S LiPo curve
+# filling the gaps. Add new checker readings here to make it more accurate.
+BATT_CURVE = [
+    (10.80, 0), (11.07, 10), (11.20, 20), (11.32, 25), (11.39, 32),
+    (11.52, 50), (11.61, 60), (11.85, 70), (12.06, 80), (12.30, 94),
+    (12.54, 98), (12.60, 100),
+]
+# The OpenCR reads a little lower than the checker (12.24 vs 12.30)
+VOLTAGE_OFFSET = 0.06
+
+
+def curve_percent(volts):
+    """Interpolate percent from BATT_CURVE."""
+    if volts <= BATT_CURVE[0][0]:
+        return 0
+    if volts >= BATT_CURVE[-1][0]:
+        return 100
+    for (v1, p1), (v2, p2) in zip(BATT_CURVE, BATT_CURVE[1:]):
+        if v1 <= volts <= v2:
+            return round(p1 + (p2 - p1) * (volts - v1) / (v2 - v1))
+    return 0
 
 
 class OLEDDisplayNode(Node):
@@ -63,17 +85,17 @@ class OLEDDisplayNode(Node):
         self.get_logger().info('OLED Display Node started')
 
     def battery_callback(self, msg):
-        self.battery_voltage = msg.voltage
+        self.battery_voltage = msg.voltage + VOLTAGE_OFFSET
         self.battery_received = True
 
         # Low-battery state with hysteresis so it doesn't flicker on/off
-        if not self.battery_low and msg.voltage < BATT_LOW_V:
+        if not self.battery_low and self.battery_voltage < BATT_LOW_V:
             self.battery_low = True
-            self.get_logger().warn(f'Battery low: {msg.voltage:.2f} V')
-        elif self.battery_low and msg.voltage > BATT_RECOVER_V:
+            self.get_logger().warn(f'Battery low: {self.battery_voltage:.2f} V')
+        elif self.battery_low and self.battery_voltage > BATT_RECOVER_V:
             self.battery_low = False
             self.last_beep_time = None
-            self.get_logger().info(f'Battery OK: {msg.voltage:.2f} V')
+            self.get_logger().info(f'Battery OK: {self.battery_voltage:.2f} V')
 
         if self.battery_low:
             self.maybe_beep()
@@ -99,8 +121,7 @@ class OLEDDisplayNode(Node):
         self.cmd_angular = msg.twist.angular.z
 
     def battery_fraction(self):
-        frac = (self.battery_voltage - BATT_EMPTY_V) / (BATT_FULL_V - BATT_EMPTY_V)
-        return max(0.0, min(1.0, frac))
+        return curve_percent(self.battery_voltage) / 100.0
 
     def draw_battery_icon(self, x, y, w=30, h=10):
         # Outline and terminal nub
@@ -158,6 +179,4 @@ def main(args=None):
 
 if __name__ == '__main__':
     main()
-
-if __name__ == '__main__':
     main()
