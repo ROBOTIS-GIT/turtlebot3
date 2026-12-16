@@ -2,6 +2,11 @@
 Changelog for package turtlebot3_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.1 (2026-12-16)
+------------------
+* Linked ``turtlebot3_node_lib`` statically so ``turtlebot3_ros`` can start without a separate shared library on ROS 2 Lyrical `#1165 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1165>`_
+* Contributors: Taehun Lim
+
 2.4.0 (2026-12-10)
 ------------------
 * Updated odometry subscribers to build with the message_filters APIs on Humble, Jazzy, and Lyrical while preserving the joint state and IMU QoS settings `#1158 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1158>`_
