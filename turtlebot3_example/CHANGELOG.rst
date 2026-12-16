@@ -2,6 +2,10 @@
 Changelog for package turtlebot3_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.1 (2026-12-16)
+------------------
+* None
+
 2.4.0 (2026-12-10)
 ------------------
 * Added Taehun Lim as a package maintainer

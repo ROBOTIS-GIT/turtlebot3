@@ -37,7 +37,7 @@ include_directories(
   include
 )
 
-add_library(${PROJECT_NAME}_lib
+add_library(${PROJECT_NAME}_lib STATIC
   "src/devices/motor_power.cpp"
   "src/devices/sound.cpp"
   "src/devices/reset.cpp"
