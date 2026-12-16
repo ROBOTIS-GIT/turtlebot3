@@ -2,6 +2,11 @@
 Changelog for package turtlebot3
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.4.1 (2026-12-16)
+------------------
+* Fixed a startup failure in the ROS 2 Lyrical package when ``turtlebot3_ros`` could not load ``libturtlebot3_node_lib.so`` `#1165 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1165>`_
+* Contributors: Taehun Lim
+
 2.4.0 (2026-12-10)
 ------------------
 * Added ROS 2 Lyrical to the build matrix alongside Humble and Jazzy `#1158 <https://github.com/ROBOTIS-GIT/turtlebot3/pull/1158>`_
