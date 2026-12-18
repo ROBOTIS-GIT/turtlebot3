@@ -1,7 +1,7 @@
 # TurtleBot3
 <img src="media/Turtlebot.jpg" width="850">
 
-This is my Turtlebot, using a Raspberry Pi 5 and with an added camera, also equipped with an OLED display that shows on boot.
+This is my Turtlebot, using a Raspberry Pi 5 and with an added stereo camera, also equipped with an OLED display that shows on boot.
 
 - Active Branches: humble, jazzy, main(rolling)
 - Legacy Branches: *-devel, noetic
