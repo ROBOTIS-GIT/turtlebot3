@@ -1,88 +1,39 @@
-# The name of the workflow
 name: CI
 
-# Specifies the events that trigger the workflow
 on:
   push:
-    branches: [ humble, jazzy, main ]
+    branches: [humble, jazzy, main]
   pull_request:
-    branches: [ humble, jazzy, main ]
+    branches: [humble, jazzy, main]
 
-# Defines a set of jobs to be run as part of the workflow
+permissions:
+  contents: read
+
 jobs:
-  # The name of the job
-  ROS_CI:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        ros_distribution:
-          - humble
-          - jazzy
-          - lyrical
-        include:
-          # ROS 2 Humble Hawksbill
-          - docker_image: ubuntu:jammy
-            ros_distribution: humble
-            ros_version: 2
-          # ROS 2 Jazzy Jalisco
-          - docker_image: ubuntu:noble
-            ros_distribution: jazzy
-            ros_version: 2
-          # ROS 2 Lyrical Luth
-          - docker_image: ubuntu:resolute
-            ros_distribution: lyrical
-            ros_version: 2
-    container:
-      image: ${{ matrix.docker_image }}
-    env:
-      # Cartographer is a runtime dependency with no Lyrical binary available yet.
-      ROSDEP_SKIP_KEYS: ${{ matrix.ros_distribution == 'lyrical' && 'cartographer_ros' || '' }}
-    steps:
-      - name: Setup workspace
-        run: mkdir -p ros_ws/src
+  ci:
+    name: ROS
+    uses: ROBOTIS-GIT/github_workflows/.github/workflows/ros-ci.yml@main
+    with:
+      ros_distros: '["humble", "jazzy"]'
+      packages: &packages |
+        turtlebot3
+        turtlebot3_bringup
+        turtlebot3_cartographer
+        turtlebot3_description
+        turtlebot3_example
+        turtlebot3_navigation2
+        turtlebot3_node
+        turtlebot3_teleop
+      setup_script: .github/scripts/setup-ros-ci.sh
+      repos_file: .github/turtlebot3_ci.repos
 
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          path: ros_ws/src
-
-      - name: Setup ROS environment
-        uses: ros-tooling/setup-ros@v0.7
-        with:
-          required-ros-distributions: ${{ matrix.ros_distribution }}
-
-      - name: Check and Install ROS dependencies
-        shell: bash
-        run: |
-          set -e
-          source /opt/ros/${{ matrix.ros_distribution }}/setup.bash
-          echo "--- Updating rosdep definitions ---"
-          rosdep update
-          echo "--- Installing system dependencies for ROS 2 ${{ matrix.ros_distribution }} ---"
-          rosdep install --from-paths ros_ws/src --ignore-src -y -r --rosdistro ${{ matrix.ros_distribution }} --skip-keys "$ROSDEP_SKIP_KEYS"
-          echo "--- Performing rosdep check for ROS 2 ${{ matrix.ros_distribution }} ---"
-          if rosdep check --from-paths ros_ws/src --ignore-src --rosdistro ${{ matrix.ros_distribution }} --skip-keys "$ROSDEP_SKIP_KEYS"; then
-            echo "--- rosdep check passed ---"
-          else
-            echo "--- rosdep check failed: Missing system dependencies or unresolvable keys. ---"
-            exit 1
-          fi
-
-      - name: Build and Test
-        uses: ros-tooling/action-ros-ci@v0.4
-        with:
-          target-ros2-distro: ${{ matrix.ros_distribution }}
-          rosdep-skip-keys: ${{ env.ROSDEP_SKIP_KEYS }}
-          # Resolute's setuptools no longer exposes tests_require to colcon.
-          colcon-defaults: ${{ matrix.ros_distribution == 'lyrical' && '{"test":{"python-testing":"pytest"}}' || '' }}
-          vcs-repo-file-url: "https://raw.githubusercontent.com/ROBOTIS-GIT/turtlebot3/main/turtlebot3_ci.repos"
-          package-name: |
-            turtlebot3
-            turtlebot3_bringup
-            turtlebot3_cartographer
-            turtlebot3_description
-            turtlebot3_example
-            turtlebot3_navigation2
-            turtlebot3_node
-            turtlebot3_teleop
+  lyrical:
+    name: ROS
+    uses: ROBOTIS-GIT/github_workflows/.github/workflows/ros-ci.yml@main
+    with:
+      ros_distros: '["lyrical"]'
+      packages: *packages
+      setup_script: .github/scripts/setup-ros-ci.sh
+      repos_file: .github/turtlebot3_ci.repos
+      # Only Lyrical skips the Cartographer runtime dependency.
+      rosdep_skip_keys: cartographer_ros
